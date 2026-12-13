@@ -2,7 +2,7 @@ interface:
     display_name: "Brainstorming Handoff"
     short_description: "Clarify intent into a reviewed handoff"
     brand_color: "#2563EB"
-    default_prompt: "Use $brainstorming-handoff to clarify this idea and end with a reviewed design handoff."
+    default_prompt: "Use $brainstorming-handoff to read the existing context, clarify the consequential choices, compare approaches, and end with a reviewed design handoff."
 
 policy:
     allow_implicit_invocation: true

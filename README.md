@@ -7,18 +7,18 @@ The marketplace also ships `mattpocock-skills-arc-version`, a separate Arc-adapt
 ## Skills
 
 - `agents-md` — создание и аудит AGENTS.md/CLAUDE.md: одиннадцать принципов, проверка фактов и областей действия, сохранение критичных ограничений и оценка поведения после правок. Механика Codex и Claude Code, совместимость и датированные источники — в справочниках скилла.
-- `brainstorming-handoff` - clarify intent, separate decisions from assumptions, and end with a reviewed design handoff. Includes an authenticated visual companion. Adapted from the [Superpowers](https://github.com/obra/superpowers) `brainstorming` skill by Jesse Vincent / obra.
+- `brainstorming-handoff` - read existing context, ask only consequential questions, compare approaches, and end with a reviewed design handoff. Small changes can use a concise handoff in chat. Includes an authenticated visual companion with keyboard-accessible choices. Adapted from the [Superpowers](https://github.com/obra/superpowers) `brainstorming` skill by Jesse Vincent / obra.
 - `cross-review` - run any read-only task (code analysis, diagnosis, research, fact-finding) through Claude and Codex in parallel, cross-review the two answers, and synthesize one verdict. Subscription auth only (Claude Agent SDK + Codex SDK).
 - `data-structures` - choose and implement custom JavaScript data structures with explicit complexity and contracts. Imported from [Timur Shemsedinov's original skill](https://github.com/metarhia/metaskills/blob/main/skills/data-structures/SKILL.md), with its YAML description quoted for portability.
 - `error-handling` - apply JavaScript/TypeScript and Node.js error classification, propagation, retry, and shutdown patterns. Adapted from [Timur Shemsedinov's original skill](https://github.com/metarhia/metaskills/blob/main/skills/error-handling/SKILL.md).
-- `js-gof` - apply creational and structural GoF and related patterns in JavaScript/TypeScript. Adapted from [Timur Shemsedinov's original skill](https://github.com/metarhia/metaskills/blob/main/skills/js-gof/SKILL.md).
+- `js-gof` - apply 17 creational and structural GoF and related patterns in JavaScript/TypeScript, with a focused reference and runnable example for each pattern. Adapted from [Timur Shemsedinov's original skill](https://github.com/metarhia/metaskills/blob/main/skills/js-gof/SKILL.md).
 - `stage-orchestrator` - orchestrate a multi-stage refactor or build over delegated work: author self-contained stage prompts with a git-worktree contract, then verify each returned stage (full gate, adversarial review workflow, machine-checked claims) before landing it on main.
 - `youtube-notes` - turn a YouTube video into a distilled Russian-language Obsidian note with screenshots of the important on-screen moments. TypeScript scripts drive `yt-dlp` + `ffmpeg`; run `bash skills/youtube-notes/scripts/init.sh` once before first use to install/restore dependencies.
 - `zip-context` - create a clean project-context zip archive for model handoff. Original repo: https://github.com/glebkudr/zip_context.
 
 ## Additional plugin
 
-- `mattpocock-skills-arc-version` - the 27 stable skills from [Matt Pocock's `skills`](https://github.com/mattpocock/skills) plugin, pinned to [49dd158](https://github.com/mattpocock/skills/commit/49dd158d1076134a641b33efb035946536778336) (upstream 1.3.1). Skill files preserve the upstream text and formatting exactly except for Arc, Arcanum, Tracker, and CI adaptations; `in-progress` and `misc` remain excluded, matching the upstream plugin manifest.
+- `mattpocock-skills-arc-version` - the 27 stable skills from [Matt Pocock's `skills`](https://github.com/mattpocock/skills) plugin, pinned to [7dd7987](https://github.com/mattpocock/skills/commit/7dd7987c1ed67ba8703b93955830fc755546ec21) (upstream manifest 1.3.2, including subsequent stable-skill fixes). Skill files preserve the upstream text and formatting exactly except for Arc, Arcanum, Tracker, and CI adaptations; `in-progress` and `misc` remain excluded, matching the upstream plugin manifest.
 
 ## Layout
 
@@ -73,6 +73,8 @@ skills/
       openai.yaml
   js-gof/
     SKILL.md
+    patterns/          # 17 pattern references
+    examples/          # 17 runnable JavaScript examples
     agents/
       openai.yaml
   stage-orchestrator/
@@ -107,6 +109,7 @@ skills/
     scripts/
       zip_context.py
 tests/
+  js-gof-examples.test.cjs
   upstream-regressions.test.cjs
 ```
 
@@ -116,15 +119,15 @@ Superpowers attribution is preserved in
 [`THIRD_PARTY_LICENSES/superpowers-MIT.txt`](THIRD_PARTY_LICENSES/superpowers-MIT.txt);
 Matt Pocock's license and the `pr` skill's HumanLayer credit ship inside the separate plugin.
 
-## Upstream audit — 2026-10-17
+## Upstream audit — 2026-12-13
 
-| Local copy                                    | Checked source                                                                                                                        | Result / local adaptations                                                                                                                                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mattpocock-skills-arc-version`               | [1.3.1 / 49dd158](https://github.com/mattpocock/skills/tree/49dd158d1076134a641b33efb035946536778336)                                 | Updated from `5b15a47`; all 27 stable skills. Arc commands, full hashes, bounded history, worktree preservation, and unpublished Arcanum PRs retained/adapted.                                                  |
-| `brainstorming-handoff`                       | [Superpowers 7.0.0 / bb92a77](https://github.com/obra/superpowers/tree/bb92a77741419a4ab5f06e711a283343f1ada0c3/skills/brainstorming) | Updated workflow and companion together. Preserves general/OpenSpec handoff formats, optional saving, explicit next-phase requests, and `.brainstorming-handoff/`. Local branding; no upstream image telemetry. |
-| `data-structures`, `error-handling`, `js-gof` | [Metarhia 1.0.5 / fe4c423](https://github.com/metarhia/metaskills/tree/fe4c4230ea054e4b354d9e81400e26299f1be6d7)                      | No newer source than the import. Keep YAML quoting, formatting, and corrected code examples; do not overwrite these with the raw source. Other Metarhia skills are not dependencies of these three.             |
-| `zip-context`                                 | [6fc58ed](https://github.com/glebkudr/zip_context/tree/6fc58edf7bc2f54d556953956bb06f570e48e332)                                      | No newer source than the import. Keep manual ignore-file ownership, `.gitignore`/`.arcignore` fallback, and the local archive-selection contract.                                                               |
-| `agents-md`                                   | [Официальные источники и исследования](skills/agents-md/references/cross-tool-reference.md)                                           | Механика Codex/Claude Code и рекомендации перепроверены 2026-10-18; результаты исследований отделены от эвристик.                                                                                               |
+| Local copy                                    | Checked source                                                                                                                        | Result / local adaptations                                                                                                                                                                                                                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mattpocock-skills-arc-version`               | [1.3.2 / 7dd7987](https://github.com/mattpocock/skills/tree/7dd7987c1ed67ba8703b93955830fc755546ec21)                                 | Updated from `49dd158`; all 27 stable skills, including fixes after the `v1.3.2` tag. Arc commands, full hashes, bounded history, worktree preservation, Tracker, CI, and unpublished Arcanum PRs retained/adapted.                                                        |
+| `brainstorming-handoff`                       | [Superpowers 7.1.0 / 522986d](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming) | Updated workflow and companion together. Preserves general/OpenSpec handoff formats, optional saving, explicit next-phase requests, and `.brainstorming-handoff/`. Local branding; no upstream image telemetry.                                                            |
+| `data-structures`, `error-handling`, `js-gof` | [Metarhia 1.0.6 / ab13efe](https://github.com/metarhia/metaskills/tree/ab13efe6c7ce56e8d576a3b7e42b90d408b68375)                      | Updated from `fe4c423`: self-contained error examples and retry correction, shorter data-structure examples, and 17 linked GoF pattern references/examples. Local YAML quoting and corrected examples retained. Other Metarhia skills are not dependencies of these three. |
+| `zip-context`                                 | [6fc58ed](https://github.com/glebkudr/zip_context/tree/6fc58edf7bc2f54d556953956bb06f570e48e332)                                      | No newer source than the import. Keep manual ignore-file ownership, `.gitignore`/`.arcignore` fallback, and the local archive-selection contract.                                                                                                                          |
+| `agents-md`                                   | [Официальные источники и исследования](skills/agents-md/references/cross-tool-reference.md)                                           | Механика Codex/Claude Code и рекомендации перепроверены 2026-10-18; результаты исследований отделены от эвристик.                                                                                                                                                          |
 
 `cross-review`, `stage-orchestrator`, and `youtube-notes` have no declared external skill source to synchronize. SDK, CLI, and package updates are outside this audit.
 
@@ -141,6 +144,12 @@ Matt Pocock's license and the `pr` skill's HumanLayer credit ship inside the sep
 - `wizard` retains local `.env` handling; CI secret provisioning follows the project's documented store/tool or manual steps. The hosted-Git CLI helpers are removed.
 - Repository URLs in attribution and package metadata identify upstream sources; they are not workflow dependencies.
 
+### Latest synchronization — plugins 1.9.3 / 2.0.2
+
+- Superpowers 7.1.0: context-first brainstorming, fewer unnecessary questions, approach comparison, concise handoffs, keyboard-accessible companion choices, and launcher fixes for Cursor, missing arguments, and relative project paths. The local handoff boundary is preserved.
+- Matt Pocock 1.3.2 plus later stable-skill fixes: fresh subagent contexts, review of uncommitted and untracked files, commit before review, dated handoffs, glossary relationships and legacy renames, ADR replacement, mock-drift guidance, and wizard terminal compatibility. Arc, Arcanum, Tracker, and CI adaptations remain in place.
+- Metarhia 1.0.6: shorter data-structure examples, self-contained error examples, and separate guides/examples for all 17 GoF patterns. Local example corrections also cover inherited registry keys and the factory method's default product.
+
 ### Skill dependencies
 
 Install the Matt Pocock plugin as a unit. Copying a single skill directory does not install its sibling dependencies:
@@ -149,6 +158,7 @@ Install the Matt Pocock plugin as a unit. Copying a single skill directory does 
 | ------------------------------- | --------------------------------------------------------------------- |
 | `grill-me`                      | `grilling`                                                            |
 | `grill-with-docs`               | `grilling`, `domain-modeling`                                         |
+| `triage`                        | `grilling`, `domain-modeling`                                         |
 | `implement`, `implement-spec`   | `tdd`, `code-review`                                                  |
 | `tdd`                           | `codebase-design` when interface design is needed                     |
 | `improve-codebase-architecture` | `codebase-design`, `grilling`, `domain-modeling`                      |
@@ -157,7 +167,7 @@ Install the Matt Pocock plugin as a unit. Copying a single skill directory does 
 
 Tracker and Arcanum operations require their configured MCP/CLI tools; the installed `arc` and `arcanum-go` skills are used when available. The tracker workflows also require the project configuration written by `setup-matt-pocock-skills`; that skill is included. `ask-matt` routes the user to the bundled workflows. The `pr` skill embeds its credited `show-me` guidance, so installing `show-me` is unnecessary. Root skills require no other skill installation; `brainstorming-handoff` includes its builder-check prompt and companion and does not call `superpowers:writing-plans`.
 
-Run `npm test` for the companion authorization/asset confinement and wizard `.env` regression checks. Native Windows behavior and real agent sessions are not covered.
+Run `npm test` for the companion launcher, authorization/asset confinement, GoF example contracts, and wizard `.env` regression checks. Native Windows behavior and real agent sessions are not covered.
 
 ## Usage
 

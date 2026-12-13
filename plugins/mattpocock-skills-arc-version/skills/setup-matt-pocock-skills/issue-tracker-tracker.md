@@ -34,4 +34,4 @@ Read the full Tracker issue and comments by key. Follow links to the originating
 - **Blocking**: native blocking relationships, or explicit `Blocked by:` keys when unavailable. A child is unblocked when all blockers are resolved.
 - **Frontier**: the map's open, unblocked, unassigned children, in map order.
 - **Claim**: assign the selected child to the driving developer before work.
-- **Resolve**: post the answer, transition the child to the configured resolved status, then append a context pointer to the map's Decisions-so-far.
+- **Resolve**: post the answer, transition the child to the configured resolved status, then add a context pointer under the map's `## Decisions so far` heading.

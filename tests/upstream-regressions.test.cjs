@@ -9,6 +9,117 @@ const test = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 
+test("companion launcher rejects missing option values without hanging", () => {
+    const launcher = path.join(
+        root,
+        "skills/brainstorming-handoff/scripts/start-server.sh",
+    );
+    for (const flag of [
+        "--project-dir",
+        "--host",
+        "--url-host",
+        "--idle-timeout-minutes",
+    ]) {
+        for (const suffix of [[], [""], ["--foreground"]]) {
+            const result = spawnSync("bash", [launcher, flag, ...suffix], {
+                encoding: "utf8",
+                timeout: 1000,
+            });
+            assert.ifError(result.error);
+            assert.equal(result.status, 1, result.stderr);
+            assert.equal(
+                JSON.parse(result.stdout).error,
+                `Missing value for ${flag}`,
+            );
+        }
+    }
+});
+
+test(
+    "companion launcher resolves relative project paths before changing directory",
+    { timeout: 10000, skip: process.platform === "win32" },
+    async (t) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "handoff-launcher-"));
+        const launcher = spawn(
+            "bash",
+            [
+                path.join(
+                    root,
+                    "skills/brainstorming-handoff/scripts/start-server.sh",
+                ),
+                "--project-dir",
+                "project with spaces",
+                "--foreground",
+            ],
+            {
+                cwd: dir,
+                detached: true,
+                env: {
+                    ...process.env,
+                    BRAINSTORM_PORT: "",
+                    BRAINSTORM_TOKEN: "",
+                    BRAINSTORM_TOKEN_FILE: "",
+                    BRAINSTORM_PORT_FILE: "",
+                    BRAINSTORM_OPEN: "",
+                },
+            },
+        );
+        t.after(async () => {
+            const exited = once(launcher, "exit");
+            try {
+                process.kill(-launcher.pid, "SIGTERM");
+            } catch (error) {
+                if (error.code !== "ESRCH") throw error;
+            }
+            if (launcher.exitCode === null && launcher.signalCode === null) {
+                await exited;
+            }
+            fs.rmSync(dir, { recursive: true, force: true });
+        });
+        let stderr = "";
+        launcher.stderr.on("data", (chunk) => {
+            stderr += chunk;
+        });
+        const lines = readline.createInterface({ input: launcher.stdout });
+        const info = await new Promise((resolve, reject) => {
+            launcher.once("error", reject);
+            launcher.once("exit", (code) =>
+                reject(new Error(`Launcher exited ${code}: ${stderr}`)),
+            );
+            lines.on("line", (line) => {
+                const message = JSON.parse(line);
+                if (message.type === "server-started") resolve(message);
+            });
+        });
+        const project = fs.realpathSync(path.join(dir, "project with spaces"));
+        const sessions = path.join(
+            project,
+            ".brainstorming-handoff/brainstorm",
+        );
+        assert.equal(path.isAbsolute(info.screen_dir), true);
+        assert.equal(path.isAbsolute(info.state_dir), true);
+        assert.equal(path.dirname(path.dirname(info.screen_dir)), sessions);
+        assert.equal(
+            path.dirname(info.screen_dir),
+            path.dirname(info.state_dir),
+        );
+        assert.equal(path.basename(info.screen_dir), "content");
+        assert.equal(path.basename(info.state_dir), "state");
+        assert.equal(
+            Number(fs.readFileSync(path.join(sessions, ".last-port"))),
+            info.port,
+        );
+        assert.equal(
+            fs.readFileSync(path.join(sessions, ".last-token"), "utf8"),
+            new URL(info.url).searchParams.get("key"),
+        );
+        assert.equal(
+            fs.statSync(path.join(sessions, ".last-token")).mode & 0o777,
+            0o600,
+        );
+    },
+);
+
 test(
     "companion requires a session key and confines assets to content",
     { timeout: 10000 },

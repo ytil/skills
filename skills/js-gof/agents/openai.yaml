@@ -1,4 +1,4 @@
 interface:
     display_name: "JavaScript GoF Patterns"
-    short_description: "Apply creational and structural JS patterns"
-    default_prompt: "Use $js-gof to implement or review a creational or structural design pattern in JavaScript or TypeScript."
+    short_description: "Choose and apply creational and structural JS patterns"
+    default_prompt: "Use $js-gof to choose, explain, implement, or review a creational or structural JavaScript or TypeScript pattern, reading its pattern guide and example as needed."
